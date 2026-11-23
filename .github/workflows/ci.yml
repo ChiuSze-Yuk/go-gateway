@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      # 顺序有讲究：先查格式（最便宜），再查静态问题，最后跑要花时间的测试。
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "以下文件未格式化：$unformatted" >&2
+            exit 1
+          fi
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: 单元 + 协议一致性测试
+        run: go test ./... -count=1
+
+      - name: 竞态检测
+        run: go test ./... -count=1 -race
+
+      # 全绿只说明用例和实现一致，不说明用例有杀伤力；这一步注入已知缺陷反向验证。
+      - name: 变异检查（用例是否真能抓到缺陷）
+        run: bash scripts/mutation-check.sh
+
+      - name: 交叉编译（目标机是 linux/amd64）
+        run: |
+          mkdir -p bin
+          for pkg in "gw:." "bench:./bench" "mock:./mock"; do
+            name=${pkg%%:*}
+            path=${pkg#*:}
+            GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o "bin/${name}_linux" "$path"
+          done
+          go build -o bin/gw .
+
+      - name: 脚本语法检查
+        run: |
+          for f in scripts/*.sh; do
+            bash -n "$f"
+          done

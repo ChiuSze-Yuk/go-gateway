@@ -1,0 +1,4 @@
+# 本地压测编译产物（scripts/local-bench.sh、scripts/dual-backend-e2e.sh 会生成）
+bin/
+gw
+bench_bin
