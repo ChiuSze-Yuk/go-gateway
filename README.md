@@ -427,11 +427,11 @@ RPC_ADDR=127.0.0.1:8080 ./prototest_linux -test.v | tee /tmp/prototest-cpp.txt
 | 3c | 优雅关闭（正常 / 宽限到期强关 / 二次信号立即退出） | 通过 |
 | 4a | leastconn（平局用 rr 游标打散） | 通过：6 条连接两台都分到（理想 3/3），rr 严格 4/4 |
 | 4b | `/stats`（5 项校验、pprof 不泄露、同址冲突 Fatal） | 通过 |
-| 4c | 双后端端到端（分配 / 摘除 / 恢复） | 通过：7 项全 PASS，见上节 |
+| 4c | 双后端端到端（分配 / 摘除 / 恢复） | 通过：7 项全 PASS，见上节（两个 Go mock 实例 + 真网关；两个真 C++ 实例未跑，见已知限制第 5 条） |
 | 5a | Go 压测客户端 `bench` | 通过：错误分类 id/result/read/write/json |
 | 5b | 直连 vs 过网关对比 | 通过：见上表，err=0，一跳 p50 +0.06 ms（1 连接） |
 | 6a | 单元测试（LB / 半关闭 / 空闲超时 / 健康状态机 / 优雅关闭 / stats） | 通过：`go test -race` 全绿 |
-| 6b | 协议一致性套件（13 例 / 32 条断言组，mock 与真后端同一套） | 通过（mock 侧）；真后端待云机执行 |
+| 6b | 协议一致性套件（13 例 / 32 条断言组，mock 与真后端同一套） | 通过：同一份 `prototest_linux` 打 mock / 真后端 / 网关三个目标各 13/13，14/15 两份 `PASS/FAIL` 文本 diff 为空（见 `prototest/CASES.md` 第五节） |
 | 6c | 变异检查（id / sticky / nonl 三种注入） | 通过：3 种缺陷全部被抓到，`check-all.sh` exit=0 |
 | 6d | CI（gofmt / vet / test / race / 变异 / 交叉编译 / 脚本语法） | 已接入 `.github/workflows/ci.yml` |
 
