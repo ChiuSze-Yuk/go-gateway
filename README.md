@@ -1,5 +1,7 @@
 # Go 版连接级 RPC 网关
 
+[![ci](https://github.com/ChiuSze-Yuk/go-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/ChiuSze-Yuk/go-gateway/actions/workflows/ci.yml)
+
 一个**协议无感**的 TCP 连接级网关：为后端的 C++ RPC 服务端（epoll ET + 线程池）
 提供负载均衡、健康检查、统计与优雅关闭。网关只搬字节，不解析 JSON-RPC。
 
