@@ -2,3 +2,7 @@
 bin/
 gw
 bench_bin
+
+# macOS
+.DS_Store
+
